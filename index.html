@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IREN Tracker — What IREN is doing right now | The Infrastructure Thesis</title>
+<meta name="description" content="What IREN (NASDAQ: IREN) is doing right now — buildout progress, GPU deliveries, contracts, and community-sourced intel that never shows up in filings. Curated with takes.">
+<meta property="og:title" content="IREN Tracker — what's happening right now">
+<meta property="og:description" content="Buildout progress, GPU deliveries, contracts, community intel — the stuff filings don't show. Curated, with takes.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  :root{
+    --void:#0E0D0B;        /* page / frame black */
+    --paper:#F0ECE1;       /* warm cream document */
+    --paper2:#FAF7EF;      /* near-white inset */
+    --paper3:#E7E1D2;      /* deeper cream */
+    --ink:#16130F;         /* near-black text */
+    --muted:#6E685B;       /* warm gray */
+    --rule:#D5CDBB;        /* soft divider on paper */
+    --hard:#16130F;        /* structural black rule */
+    --red:#E23A1E;         /* vermilion accent */
+    --red-ink:#C12E13;
+    --green:#1E7F52;
+    --amber:#B06A0F;
+    --sig-red:#C6321C;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --disp:"Anton","Pretendard Variable","Pretendard",system-ui,sans-serif;
+    --sans:"Pretendard","Pretendard Variable",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{font-size:16px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--void);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.6}
+  ::selection{background:var(--red);color:#fff}
+
+  .void{padding:22px}
+  @media (max-width:640px){ .void{padding:0} }
+
+  /* framed document */
+  .doc{max-width:1000px;margin:0 auto;background:var(--paper);
+    border:1px solid var(--hard);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  @media (max-width:640px){ .doc{border-left:none;border-right:none} }
+  .pad{padding:0 34px}
+  @media (max-width:640px){ .pad{padding:0 18px} }
+
+  /* masthead bar */
+  .mast{display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:14px 34px;border-bottom:1px solid var(--hard)}
+  @media (max-width:640px){ .mast{padding:12px 18px} }
+  .brand-mark{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand-mark a{color:inherit;text-decoration:none}
+  .brand-mark .div{width:1px;height:11px;background:var(--rule);display:inline-block}
+  .brand-mark .sub{color:var(--red-ink)}
+  .langtoggle{display:flex;border:1px solid var(--hard);flex:0 0 auto}
+  .langtoggle button{background:none;border:none;border-left:1px solid var(--hard);
+    color:var(--muted);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:6px 11px;cursor:pointer}
+  .langtoggle button:first-child{border-left:none}
+  .langtoggle button.on{background:var(--ink);color:var(--paper)}
+
+  /* ticker */
+  .ticker{background:var(--void);color:#EDE8DC;overflow:hidden;border-bottom:1px solid var(--hard);
+    position:relative}
+  .ticker::before{content:"LIVE";position:absolute;left:0;top:0;bottom:0;z-index:2;
+    display:flex;align-items:center;padding:0 14px;background:var(--red);color:#fff;
+    font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em}
+  .ticker-mask{overflow:hidden;padding-left:58px}
+  .ticker-track{display:inline-flex;white-space:nowrap;animation:tick 48s linear infinite}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  .t-item{padding:9px 30px 9px 0;display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:#D8D2C6}
+  .t-item i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .ticker-track{animation:none;white-space:normal} }
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 288px;padding:30px 34px 26px;border-bottom:1px solid var(--hard)}
+  @media (max-width:760px){ .hero{grid-template-columns:1fr;padding:24px 18px 22px} }
+  .eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--red-ink);display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .eyebrow::before{content:"";width:20px;height:2px;background:var(--red)}
+  h1.display{font-family:var(--disp);font-weight:900;text-transform:uppercase;
+    font-size:clamp(44px,10.5vw,104px);line-height:.9;letter-spacing:-.015em;margin:0;color:var(--ink)}
+  html[lang="ko"] h1.display{letter-spacing:-.03em;line-height:.98;font-size:clamp(38px,9vw,88px)}
+  p.lede{margin:18px 0 0;color:#3D372E;font-size:clamp(15px,1.7vw,17px);line-height:1.6;max-width:44ch}
+  p.lede b{color:var(--ink);font-weight:700}
+  .stamp{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+    font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted)}
+  .stamp .tk{color:var(--ink);font-weight:700;border:1px solid var(--hard);padding:3px 8px}
+  .stamp .up b{color:var(--green);font-weight:700}
+
+  /* hero side: thesis status */
+  .hero-side{border-left:1px solid var(--hard);margin-left:28px;padding-left:28px;
+    display:flex;flex-direction:column}
+  @media (max-width:760px){ .hero-side{border-left:none;margin-left:0;padding-left:0;
+    border-top:1px solid var(--hard);margin-top:22px;padding-top:20px} }
+  .side-label{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .verdict{font-family:var(--disp);font-weight:900;text-transform:uppercase;
+    font-size:34px;line-height:1;letter-spacing:-.01em;margin-bottom:2px}
+  html[lang="ko"] .verdict{font-family:var(--sans);font-weight:900;font-size:27px}
+  .verdict.intact{color:var(--green)} .verdict.watch{color:var(--amber)} .verdict.atrisk{color:var(--sig-red)}
+  .verdict-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:16px}
+  .status-list{display:flex;flex-direction:column;gap:0;margin-bottom:18px}
+  .st-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--rule);font-size:13px}
+  .st-row:last-child{border-bottom:1px solid var(--rule)}
+  .st-row .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .dot.g{background:var(--green)} .dot.y{background:var(--amber)} .dot.r{background:var(--sig-red)}
+  .st-row .nm{font-weight:600;color:var(--ink);flex:1;line-height:1.35}
+  .reg-btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--red);color:#fff;text-decoration:none;font-family:var(--mono);font-weight:700;
+    font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:12px 16px;border:1px solid var(--red)}
+  .reg-btn:hover{background:var(--ink);border-color:var(--ink)}
+  .reg-btn::after{content:"→"}
+
+  /* tabs */
+  .tabs{position:sticky;top:0;z-index:40;display:flex;background:var(--paper);
+    border-bottom:1px solid var(--hard);padding:0 34px;overflow-x:auto;scrollbar-width:none}
+  @media (max-width:640px){ .tabs{padding:0 18px} }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;background:none;border:none;cursor:pointer;
+    font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);padding:15px 0;margin-right:26px;border-bottom:2px solid transparent;white-space:nowrap}
+  .tab:last-child{margin-right:0}
+  .tab.on{color:var(--ink);border-bottom-color:var(--red)}
+  .tab:hover{color:var(--ink)}
+  .tab .cnt{color:var(--muted);margin-left:6px;font-size:11px}
+  .tab.on .cnt{color:var(--red-ink)}
+
+  /* panels */
+  .panel{padding:26px 34px 40px;animation:fade .22s ease}
+  @media (max-width:640px){ .panel{padding:22px 18px 34px} }
+  .panel[hidden]{display:none}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ .panel{animation:none} }
+
+  h2.sec{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;
+    font-weight:700;letter-spacing:.14em;color:var(--ink);text-transform:uppercase;margin:34px 0 15px}
+  .panel > h2.sec:first-child{margin-top:2px}
+  h2.sec::after{content:"";flex:1;height:1px;background:var(--rule)}
+  h2.sec .live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.8s infinite;flex:0 0 auto}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){ h2.sec .live-dot{animation:none} }
+  p.sub-note{font-size:14.5px;color:var(--muted);line-height:1.65;margin:0 0 16px;max-width:62ch}
+
+  /* signal feed */
+  .feed{display:flex;flex-direction:column;gap:12px}
+  .item{background:var(--paper2);border:1px solid var(--rule);padding:17px 19px}
+  .item.latest{border-color:var(--hard);border-left:3px solid var(--red);padding-left:16px}
+  .item .meta-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .item .date{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .badge{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 8px;line-height:1.4;display:inline-flex;align-items:center;gap:6px}
+  .badge i{width:6px;height:6px;border-radius:50%}
+  .impact.pos{background:rgba(30,127,82,.12);color:var(--green)}
+  .impact.pos i{background:var(--green)}
+  .impact.neg{background:rgba(198,50,28,.12);color:var(--sig-red)}
+  .impact.neg i{background:var(--sig-red)}
+  .impact.neu{background:var(--paper3);color:var(--muted)}
+  .impact.neu i{background:var(--muted)}
+  .src{background:var(--ink);color:var(--paper);font-weight:600}
+  .item .head{font-weight:700;font-size:16.5px;line-height:1.5;letter-spacing:-.01em}
+  .item .head a{color:inherit;text-decoration:none;border-bottom:1.5px solid var(--rule)}
+  .item .head a:hover{border-color:var(--red)}
+  .item .take{margin-top:11px;padding:11px 14px;background:var(--paper);border-left:2px solid var(--red);
+    font-size:14.5px;color:#3D372E;line-height:1.65}
+  .item .take b{color:var(--red-ink);font-weight:700;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+
+  /* watch */
+  .watch{border:1px solid var(--rule);background:var(--paper2)}
+  .watch .w-item{display:flex;gap:16px;align-items:baseline;font-size:15px;line-height:1.55;
+    padding:13px 18px;border-top:1px solid var(--rule)}
+  .watch .w-item:first-child{border-top:none}
+  .watch .w-date{flex:0 0 68px;font-family:var(--mono);font-weight:700;color:var(--red-ink);font-size:12px;letter-spacing:.03em}
+
+  /* thesis */
+  .thesis{background:var(--ink);color:var(--paper);padding:24px 26px}
+  .thesis .t-body{font-size:17px;line-height:1.7}
+  .thesis .t-body b{color:#F0B9AC}
+  .pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+  @media (max-width:560px){ .pillars{grid-template-columns:1fr} }
+  .pillar{background:var(--paper2);border:1px solid var(--rule);padding:16px 18px}
+  .pillar .p-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .pillar .p-name{font-weight:700;font-size:15px}
+  .pillar .p-note{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+  /* promises */
+  .promises{display:flex;flex-direction:column;gap:10px}
+  .promise{background:var(--paper2);border:1px solid var(--rule);padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+  .promise .verdict-t{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;padding:4px 9px;margin-top:1px;white-space:nowrap}
+  .verdict-t.kept{background:rgba(30,127,82,.13);color:var(--green)}
+  .verdict-t.pending{background:rgba(176,106,15,.14);color:var(--amber)}
+  .verdict-t.missed{background:rgba(198,50,28,.13);color:var(--sig-red)}
+  .promise .p-what{font-weight:700;font-size:15px;line-height:1.5}
+  .promise .p-detail{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+
+  /* sites */
+  .stats{display:flex;margin:2px 0 20px;border-top:1px solid var(--hard);border-bottom:1px solid var(--hard)}
+  .stat{padding:16px 30px 16px 0;margin-right:30px;border-right:1px solid var(--rule)}
+  .stat:last-child{border-right:none}
+  .stat .num{font-family:var(--disp);font-size:clamp(38px,7vw,52px);line-height:.9;letter-spacing:-.02em}
+  .stat .lbl{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px}
+  .stat .slbl{font-size:12px;color:var(--muted);margin-top:3px}
+  .mapwrap{border:1px solid var(--hard);overflow:hidden;margin-bottom:12px;background:#E4E0D6}
+  #map{height:380px;width:100%}
+  @media (max-width:560px){ #map{height:300px} }
+  .map-fallback{padding:22px;font-size:14px;color:var(--muted);line-height:1.6}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 22px;font-family:var(--mono);
+    font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .leaflet-popup-content{margin:12px 14px;font-family:var(--sans)}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0}
+
+  .sites{display:flex;flex-direction:column;gap:10px}
+  .site{background:var(--paper2);border:1px solid var(--rule);padding:15px 18px;cursor:pointer;
+    transition:border-color .14s,box-shadow .14s;scroll-margin-top:90px}
+  .site:hover{border-color:var(--hard)}
+  .site.flash{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+  .site .s-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .site .s-nm{font-weight:800;font-size:16px;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+  .site .s-nm .pin{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .site .s-loc{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:6px;letter-spacing:.02em}
+  .site .take{margin-top:10px;padding:10px 14px;background:var(--paper);border-left:2px solid var(--red);
+    font-size:14px;color:#3D372E;line-height:1.65}
+  .site .take b{color:var(--red-ink);font-weight:700;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+  .tag{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:4px 9px;white-space:nowrap;flex:0 0 auto}
+  .tag.build{background:rgba(176,106,15,.14);color:var(--amber)}
+  .tag.plan{background:var(--paper3);color:var(--muted)}
+  .tag.conv{background:rgba(226,58,30,.12);color:var(--red-ink)}
+  .tag.live{background:rgba(30,127,82,.13);color:var(--green)}
+
+  /* price & valuation */
+  .px-hero{font-family:var(--mono);font-weight:700;color:var(--ink)}
+  .px-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  .px-big{font-family:var(--disp);font-size:clamp(40px,7vw,56px);line-height:.9;letter-spacing:-.02em}
+  .px-chg{font-family:var(--mono);font-weight:700;font-size:15px}
+  .px-chg.up{color:var(--green)} .px-chg.dn{color:var(--sig-red)} .px-chg.flat{color:var(--muted)}
+  .px-asof{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;margin-bottom:20px}
+  .rangebar{margin:6px 0 26px}
+  .rangebar .rb-track{position:relative;height:8px;background:var(--paper3);border:1px solid var(--rule)}
+  .rangebar .rb-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;
+    border-radius:50%;background:var(--red);border:2.5px solid var(--paper)}
+  .rangebar .rb-lbl{display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:11px;color:var(--muted);margin-top:7px;letter-spacing:.03em}
+  .spark{border:1px solid var(--rule);background:var(--paper2);padding:14px 16px;margin-bottom:8px}
+  .spark svg{display:block;width:100%;height:72px}
+  .spark .sp-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;margin-top:8px}
+  .gauge{border:1px solid var(--rule);background:var(--paper2);padding:18px}
+  .gauge .g-mult{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .gauge .g-num{font-family:var(--disp);font-size:clamp(34px,6vw,46px);line-height:.9}
+  .gauge .g-zone{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px}
+  .g-zone.cheap{background:rgba(30,127,82,.13);color:var(--green)}
+  .g-zone.fair{background:rgba(176,106,15,.14);color:var(--amber)}
+  .g-zone.rich{background:rgba(198,50,28,.13);color:var(--sig-red)}
+  .g-band{position:relative;height:26px;display:flex;margin:16px 0 4px;border:1px solid var(--hard)}
+  .g-band .zone{height:100%}
+  .g-band .zone.z1{background:rgba(30,127,82,.22)}
+  .g-band .zone.z2{background:rgba(176,106,15,.20)}
+  .g-band .zone.z3{background:rgba(198,50,28,.20)}
+  .g-band .g-needle{position:absolute;top:-7px;bottom:-7px;width:3px;background:var(--ink);transform:translateX(-50%)}
+  .g-band .g-needle::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--ink)}
+  .g-lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.03em;margin-bottom:14px}
+  .gauge .take{padding:11px 14px;background:var(--paper);border-left:2px solid var(--red);
+    font-size:14.5px;color:#3D372E;line-height:1.65}
+  .gauge .take b{color:var(--red-ink);font-weight:700;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+  .assump{border-top:1px solid var(--rule);margin-top:14px}
+  .assump .a-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px}
+  .assump .a-k{color:var(--muted)}
+  .assump .a-v{font-family:var(--mono);font-weight:700;font-size:12.5px;white-space:nowrap}
+  .px-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.03em;line-height:1.7;margin-top:12px}
+  .stamp .px-chip{font-weight:700;color:var(--ink)}
+  .stamp .px-chip .d{color:var(--muted);font-weight:600}
+
+  /* deals */
+  .deals{display:flex;flex-direction:column;gap:10px}
+  .deal{background:var(--paper2);border:1px solid var(--rule);padding:15px 18px;
+    display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+  .deal .who{font-weight:800;font-size:15.5px;letter-spacing:-.01em}
+  .deal .desc{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .deal .amt{font-family:var(--mono);font-weight:700;font-size:17px;color:var(--green);white-space:nowrap}
+
+  /* subscribe band */
+  .subscribe{background:var(--ink);color:var(--paper);padding:34px;text-align:center;border-top:1px solid var(--hard)}
+  @media (max-width:640px){ .subscribe{padding:28px 18px} }
+  .subscribe .s-eye{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--red);margin-bottom:12px}
+  .subscribe .s-title{font-family:var(--disp);font-weight:900;text-transform:uppercase;
+    font-size:clamp(26px,4.5vw,40px);line-height:.98;letter-spacing:-.01em;margin-bottom:12px}
+  html[lang="ko"] .subscribe .s-title{font-family:var(--sans);font-weight:900;font-size:clamp(22px,4vw,32px)}
+  .subscribe .s-sub{font-size:14.5px;color:#C7C1B4;line-height:1.65;margin:0 auto 20px;max-width:46ch}
+  .subscribe a.btn{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;
+    font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 30px}
+  .subscribe a.btn:hover{background:var(--paper);color:var(--ink)}
+  .subscribe a.btn::after{content:"→"}
+
+  footer{padding:20px 34px 26px;font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--muted);letter-spacing:.02em}
+  @media (max-width:640px){ footer{padding:18px} }
+  footer b{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div class="void">
+<div class="doc">
+
+  <div class="mast">
+    <div class="brand-mark">
+      <a href="https://infrathesis.substack.com" target="_blank" rel="noopener">The Infrastructure Thesis</a>
+      <span class="div"></span><span class="sub">IREN Tracker</span>
+    </div>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button id="btn-ko" onclick="setLang('ko')">KO</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="ticker"><div class="ticker-mask"><div class="ticker-track" id="ticker"></div></div></div>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="eyebrow" data-t="eyebrow"></div>
+      <h1 class="display" data-t="title"></h1>
+      <p class="lede" data-t="tagline"></p>
+      <div class="stamp">
+        <span class="tk">NASDAQ: IREN</span>
+        <span class="px-chip" id="pxChip"></span>
+        <span class="up" id="updated"></span>
+      </div>
+    </div>
+    <aside class="hero-side">
+      <div class="side-label" data-t="statusLabel"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="verdict-sub" id="verdictSub"></div>
+      <div class="status-list" id="statusList"></div>
+      <a class="reg-btn" href="https://infrathesis.substack.com/subscribe" target="_blank" rel="noopener" data-t="subBtn"></a>
+    </aside>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="now"    onclick="setTab('now')"><span data-t="tabNow"></span><span class="cnt" id="cnt-now"></span></button>
+    <button class="tab"    data-tab="thesis" onclick="setTab('thesis')"><span data-t="tabThesis"></span></button>
+    <button class="tab"    data-tab="sites"  onclick="setTab('sites')"><span data-t="tabSites"></span><span class="cnt" id="cnt-sites"></span></button>
+    <button class="tab"    data-tab="price"  onclick="setTab('price')"><span data-t="tabPrice"></span></button>
+    <button class="tab"    data-tab="deals"  onclick="setTab('deals')"><span data-t="tabDeals"></span><span class="cnt" id="cnt-deals"></span></button>
+  </nav>
+
+  <section class="panel" data-panel="price" hidden>
+    <h2 class="sec" data-t="secPrice"></h2>
+    <div class="px-top"><span class="px-big" id="pxBig"></span><span class="px-chg" id="pxChg"></span></div>
+    <div class="px-asof" id="pxAsof"></div>
+    <div class="rangebar">
+      <div class="rb-track"><div class="rb-dot" id="rbDot"></div></div>
+      <div class="rb-lbl"><span id="rbLow"></span><span data-t="rangeLbl"></span><span id="rbHigh"></span></div>
+    </div>
+    <div class="spark" id="sparkWrap"><svg id="spark" preserveAspectRatio="none" viewBox="0 0 100 40"></svg>
+      <div class="sp-note" data-t="sparkNote"></div></div>
+
+    <h2 class="sec" data-t="secVal"></h2>
+    <p class="sub-note" data-t="valIntro"></p>
+    <div class="gauge">
+      <div class="g-mult"><span class="g-num" id="gNum"></span><span class="g-zone" id="gZone"></span></div>
+      <div class="g-band" id="gBand"><div class="g-needle" id="gNeedle"></div></div>
+      <div class="g-lbl" id="gLbl"></div>
+      <div class="take" style="margin-top:4px"><b data-t="takeLabel"></b> <span id="valTake"></span></div>
+      <div class="assump" id="assump"></div>
+      <div class="px-note" data-t="valNote"></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="now">
+    <h2 class="sec"><span class="live-dot"></span><span data-t="secFeed"></span></h2>
+    <div class="feed" id="feed"></div>
+    <h2 class="sec" data-t="secWatch"></h2>
+    <div class="watch" id="watch"></div>
+  </section>
+
+  <section class="panel" data-panel="thesis" hidden>
+    <h2 class="sec" data-t="secThesis"></h2>
+    <div class="thesis"><div class="t-body" data-t="thesisBody"></div></div>
+    <div class="pillars" id="pillars"></div>
+    <h2 class="sec" data-t="secPromises"></h2>
+    <div class="promises" id="promises"></div>
+  </section>
+
+  <section class="panel" data-panel="sites" hidden>
+    <h2 class="sec" data-t="secSites"></h2>
+    <div class="stats">
+      <div class="stat"><div class="num">6</div><div class="lbl" data-t="statLoc"></div><div class="slbl" data-t="statLocSub"></div></div>
+      <div class="stat"><div class="num">~5</div><div class="lbl">GW</div><div class="slbl" data-t="statCapSub"></div></div>
+    </div>
+    <p class="sub-note" data-t="sitesIntro"></p>
+    <div class="mapwrap"><div id="map"><div class="map-fallback" id="mapFallback" data-t="mapLoading"></div></div></div>
+    <div class="legend" id="legend"></div>
+    <div class="sites" id="sites"></div>
+  </section>
+
+  <section class="panel" data-panel="deals" hidden>
+    <h2 class="sec" data-t="secDeals"></h2>
+    <div class="deals" id="deals"></div>
+  </section>
+
+  <div class="subscribe">
+    <div class="s-eye" data-t="subEye"></div>
+    <div class="s-title" data-t="subTitle"></div>
+    <div class="s-sub" data-t="subSub"></div>
+    <a class="btn" href="https://infrathesis.substack.com/subscribe" target="_blank" rel="noopener" data-t="subBtn"></a>
+  </div>
+
+  <footer data-t="footer"></footer>
+
+</div>
+</div>
+
+<script>
+/* ============================================================
+   HOW TO UPDATE (June) — edit on GitHub: pencil -> edit -> Commit.
+   1. NEW SIGNAL: copy a block, paste at the TOP of SIGNALS.
+      impact "pos"|"neg"|"neu"  · src short label · link URL ("" to skip)
+      Newest item auto-highlights, sets "Updated", leads the ticker.
+   2. PROMISE verdict "kept"|"pending"|"missed"
+   3. PILLAR sig "g"|"y"|"r"  (also drives the masthead THESIS STATUS)
+   4. SITE status "live"|"build"|"conv"|"plan" (sets map pin color)
+      lat/lng: drop a pin. null = list only (e.g. Europe).
+   ============================================================ */
+
+/* ---- PRICE LOG (June): add a line whenever you add a signal (or daily).
+   Newest entries can go anywhere — sorted automatically. close = USD. ---- */
+const PRICES = [
+  { date:"2026-07-10", close:40.57 }
+];
+const RANGE52W = { low:14.72, high:76.87 };  // update occasionally
+
+/* ---- VALUATION FRAMEWORK (June): all assumptions are yours to edit.
+   multiple = EV / contracted AI ARR, where EV = price × sharesM + netDebtB.
+   bands: below cheapBelow = green zone, above richAbove = red zone.
+   These bands are YOUR judgment — tune them as the story evolves. ---- */
+const VAL = {
+  sharesM: 361,          // shares outstanding, millions (≈ mkt cap $14.7B / $40.6, Jul 2026)
+  netDebtB: 1.0,         // net debt, $B — PLACEHOLDER, verify vs latest balance sheet
+  contractedARR_B: 3.1,  // contracted AI ARR, $B (company-stated contracted run-rate, mid-2026)
+  cheapBelow: 5,         // EV/ARR below this = cheap zone (June's call)
+  richAbove: 9,          // EV/ARR above this = rich zone (June's call)
+  scaleMax: 14,          // right edge of the gauge
+  take:{
+    ko:"계약이 뒷받침하는 ARR 대비로는 중간 밴드. 다만 이 배수는 '이행 완료'를 가정한 값 — 지금 가격은 실행 리스크 할인과 희석(전환사채·ATM) 우려가 섞인 결과다. 9/16 실적에서 램프 속도가 확인되면 분모가 커지는 쪽에 베팅하는 구조.",
+    en:"Mid-band against contract-backed ARR. But this multiple assumes full delivery — today's price blends an execution-risk discount with dilution concerns (converts, ATM). If the Sep 16 print confirms the ramp, the denominator grows into the multiple."}
+};
+
+const SIGNALS = [
+  { date:"2026-07-06", impact:"pos", src:"@FransBakker9812 · Community", link:"https://x.com/FransBakker9812",
+    head:{ko:"Horizon 2 첫 동(棟) 가압 성공 — 그리고 다음 실적은 9월이 아니라 8월 말(IR 확인)", en:"Horizon 2's first building successfully energized — and next earnings is late August, not September (confirmed with IR)"},
+    take:{ko:"H1이 아직 과금 전이어도 뒤 라인은 이미 돌고 있다: H1→H2 간격 ~8주, 이후 간격은 더 줄어드는 스태거드 방식. 8월 말 실적은 비용 프런트로딩(보상·채굴 감가·일회성)으로 표면은 나쁠 전망 — 볼 곳은 헤드라인이 아니라 운영마진과 'AI 매출의 BTC 매출 첫 추월' 여부다.", en:"Even with H1 not yet billing, the line behind it is already moving: ~8 weeks from H1 to H2, with each subsequent gap shrinking — the staggered method. Late-August earnings will look ugly on the surface (front-loaded comp, mining depreciation, one-offs) — watch operating margin and whether AI revenue crosses above BTC revenue for the first time, not the headline."} },
+  { date:"2026-07-06", impact:"neu", src:"Community · Rumor", link:"",
+    head:{ko:"Anthropic 호주 대규모 컴퓨트 조달 루머 — IREN도 후보군(Bundy 변전소 ~850MW), 다만 확인된 건 '대화 중'까지", en:"Rumors of a large Anthropic compute procurement in Australia — IREN in the candidate pool (Bundy substation, ~850MW), but 'talks' is all that's confirmed"},
+    take:{ko:"유출 문서 기반 루머로, 1순위 평가는 NextDC(500MW). IREN-Anthropic 접촉은 '한동안 대화 중'이라는 정황까지만 사실. 성사 여부보다 중요한 건 프레임 — 프론티어 랩과의 대형 계약은 중립성(다른 랩·소버린 계약 배제 리스크)과 맞바꾸는 선택이라, IREN의 '옵션 유지' 원칙과 긴장 관계다. 루머는 루머 폴더에.", en:"Leaked-document rumor; NextDC (500MW) is rated the frontrunner. What's actually established about IREN–Anthropic is 'talking for a while' — nothing more. The frame matters more than the outcome: a frontier-lab anchor trades away neutrality (risk of locking out other labs and sovereign deals), which sits in tension with IREN's optionality-first playbook. File under rumors."} },
+  { date:"2026-07-08", impact:"pos", src:"RAISE · Community", link:"https://tldlspaces.com/s/raise-summit-2026-discussion-15",
+    head:{ko:"RAISE 현장 전언: GB300 Exemplar 인증 '다음 주' 예고(CTO 발언), Vera Rubin 샘플 수주 내, 선급금 협상 25~60%", en:"RAISE floor intel: GB300 Exemplar 'next week' per the CTO, Vera Rubin samples within weeks, prepayments running 25–60% in negotiations"},
+    take:{ko:"전부 비공식 전언이라는 전제 하에 — 셋이 가리키는 방향은 하나다. NVIDIA 기술 검증 간격이 좁혀지고 있고(B300 Exemplar는 Prince George에서 이미 취득), 수요는 선급금을 60%까지 밀어올릴 만큼 강하다. '왜 계약 발표가 없나'의 답도 여기: 파는 쪽이 고르는 시장. 향후 2주의 발표 여부가 이 전언의 신뢰도를 그대로 검증한다.", en:"With the caveat that all of this is informal — three data points aim the same way. The NVIDIA validation gap is closing (B300 Exemplar already in hand at Prince George), and demand is strong enough to push prepayments toward 60%. It also answers 'why no deal announcement': this is a seller's market and the seller is choosing. The next two weeks of announcements will grade this intel directly."} },
+  { date:"2026-07-13", impact:"pos", src:"X Space · Community", link:"",
+    head:{ko:"칠드레스 다중 전선 확인: H2 액체냉각 완공 임박(GPU 반입됨), H3 드라이쿨러 마무리, H5·6 부지 정리 시작 — Mackenzie엔 GPU 도착", en:"Childress on multiple fronts: H2 liquid-cooling near complete (GPUs already inside), H3 dry coolers finishing, H5–6 site prep underway — and GPUs have landed at Mackenzie"},
+    take:{ko:"위성 추적 + RAISE 참석자 전언 종합. 채굴 시절의 '스태거드 빌드'(여러 동 동시 진행, 팀이 순차 이동)가 AI DC에서 재현되고 있다. Prince George는 완전 계약 상태(C-suite 발언), Mackenzie는 ~2개월 내 과금 시작 추정 — H1 매출에 BC GB300이 얹힐 가능성. 실적표보다 공사장이 먼저 말해주는 것들.", en:"Satellite tracking + secondhand RAISE intel combined. The mining-era 'staggered build' (many buildings in parallel, crews leapfrogging) is repeating for AI DCs. Prince George is fully contracted (per C-suite), Mackenzie ~2 months from billing — BC GB300 revenue may stack on top of H1. The construction site speaks before the income statement does."} },
+  { date:"2026-07-14", impact:"pos", src:"@jiahanjimliu · Sector", link:"https://x.com/jiahanjimliu",
+    head:{ko:"\"Nscale은 빙산의 일각\" — Crusoe(Wyoming 축출·Abilene 상실), Oracle Jupiter 2.45GW도 12~18개월 지연. 공통분모는 확정 전력", en:"\"Nscale is the tip of the iceberg\" — Crusoe pushed off Wyoming and lost Abilene; even Oracle's 2.45GW Jupiter is 12–18 months late. The common thread: firm power"},
+    take:{ko:"지연에는 두 종류가 있다는 판별 기준이 생겼다. 램프·GPU 우선순위 지연은 고칠 수 있고, 대규모 전력 지연은 회사를 가라앉힌다. IREN은 H1 액체냉각 이슈를 지나 7/19 인도 예정 — 자신이 전자라는 걸 증명할 첫 데이터 포인트가 닷새 앞이다. MW 없이 밸류에이션만 부푸는 사설 업체들과의 대비도 갈수록 선명해진다.", en:"We now have a sorting rule: delays from ramp/GPU prioritization are fixable; delays from power at scale sink companies. IREN is past its H1 liquid-cooling snag with delivery set for Jul 19 — the first data point proving it belongs in the first category is five days out. The contrast with private players inflating valuations on zero active MW keeps sharpening."} },
+  { date:"2026-07-13", impact:"pos", src:"@FransBakker9812 · Satellite", link:"https://x.com/FransBakker9812",
+    head:{ko:"Sweetwater 2 공식 착공 — 위성사진으로 부지 정지작업 확인, 변전소·건설창고 선행 건설", en:"Sweetwater 2 officially breaks ground — satellite imagery confirms grading underway; substation and construction warehouse going up first"},
+    take:{ko:"공시가 아니라 위성으로 잡힌 착공. SW2 600MW의 가동 목표(2027년 말)까지 15~17개월 — 정확히 맞는 타이밍에 삽을 떴다. '약속 대 현실'에서 아직 깨진 약속이 없다는 물적 증거가 하나 더.", en:"Groundbreaking caught by satellite, not filings. With 15–17 months to SW2's (600MW) late-2027 energization target, shovels hit dirt right on schedule. One more piece of physical evidence that no promise has broken yet."} },
+  { date:"2026-07-14", impact:"pos", src:"@jiahanjimliu · Sector", link:"https://x.com/jiahanjimliu",
+    head:{ko:"Nscale, 그리드 연결 지연으로 Bloom 연료전지 전환 검토 — Oracle 선례상 전원 교체는 12~18개월 추가 지연", en:"Nscale delayed on grid connection, pivoting to Bloom fuel cells — Oracle precedent says a mid-flight power switch costs 12–18 months"},
+    take:{ko:"NBIS에 이어 같은 패턴. 교훈은 '그리드 vs 자가발전'이 아니라 '전원 아키텍처를 중간에 바꾸면 죽는다'다. 그리드포밍(터빈)과 그리드팔로잉(연료전지)은 보호계통·접지·토폴로지가 달라 사실상 재설계. IREN은 처음부터 그리드로 설계해 이 전환을 겪을 일 자체가 없다. 예외는 xAI뿐 — 터빈 공급망 선점 + Megapack IP라 복제 불가.", en:"Same pattern as NBIS. The lesson isn't 'grid vs BTM' — it's that switching power architecture mid-flight kills you. Grid-forming (turbines) vs grid-following (fuel cells) means different protection, grounding, topology — effectively a redesign. IREN designed for grid from day one, so it never faces this switch. The only exception is xAI — locked-up turbine supply + Megapack IP, unreplicable."} },
+  { date:"2026-07-10", impact:"pos", src:"@jiahanjimliu · Sector", link:"https://x.com/jiahanjimliu/status/2075095667249479751",
+    head:{ko:"경쟁사 NBIS Vineland, 설계 변경(왕복엔진→Bloom 연료전지 1,010대)으로 6~12개월 지연 전망 — 커뮤니티 분석", en:"Rival NBIS's Vineland site seen slipping 6–12 months on electrical re-architecture (engines → 1,010 Bloom fuel cells) — community analysis"},
+    take:{ko:"MV 스위치기어 리드타임 14~24개월, 변압기 120주 — 자가발전(BTM)의 현실. 그리드 전력을 이미 확보한 IREN의 해자가 실물로 증명되는 사례. 공시엔 절대 안 나오는 정보.", en:"MV switchgear lead times of 14–24 months, transformers at 120 weeks — the reality of behind-the-meter power. Live proof of IREN's grid-connected moat. The kind of intel filings never show."} },
+  { date:"2026-07-09", impact:"neg", src:"News", link:"",
+    head:{ko:"공동창업자 $800M RSU 보상안에 Jim Chanos 공개 비판 — 의장 방어에도 주가 하락", en:"Jim Chanos publicly criticizes the $800M co-founder RSU grant — stock falls even as the Chair defends it"},
+    take:{ko:"FY30까지 누적 조정순익의 17%에 달하는 보상 + $50M 저지 스폰서십 — 실행이 가장 중요한 구간에서 자본 배분 신뢰를 스스로 깎았다. 논리(전력→계약→매출)의 훼손은 아니지만, 밸류에이션 할인 요인으로 당분간 붙어 다닐 오버행.", en:"Comp worth ~17% of cumulative adjusted net income through FY2030, plus a $50M jersey sponsorship — self-inflicted damage to capital-allocation trust exactly when execution matters most. Not thesis damage (power→contracts→revenue is intact), but a governance overhang that will trail the valuation for a while."} },
+  { date:"2026-07-01", impact:"neg", src:"News", link:"",
+    head:{ko:"Meta, 외부에 AI 컴퓨트 판매 검토 보도 — 네오클라우드 전반 조정", en:"Reports: Meta may sell AI compute externally — neoclouds sold off"},
+    take:{ko:"경쟁 우려로 주가는 눌렸지만, 컴퓨트가 구조적으로 부족하다는 대전제가 깨진 건 아니다. 관찰 항목이지 논리 훼손은 아직 아님.", en:"Competition fears hit the stock, but the structural compute shortage — the thesis premise — hasn't broken. A watch item, not thesis damage yet."} },
+  { date:"2026-06-18", impact:"pos", src:"News · PUCT", link:"https://www.houstonpublicmedia.org/articles/news/energy-environment/2026/06/18/554972/public-utility-commission-of-texas-finalizes-new-data-center-standards/",
+    head:{ko:"텍사스, 데이터센터 그리드 접속 규제 확정 — 배치 심사 + MW당 $50,000 보증금, 진전된 프로젝트 우선", en:"Texas finalizes data-center grid rules — batch studies + $50,000/MW security, advanced projects prioritized"},
+    take:{ko:"주지사 지시(6/10)로 시작된 규제가 일주일 만에 확정. 410GW 대기열에서 투기성 프로젝트를 걸러내는 구조라, 이미 가동·확보를 끝낸 쪽(Childress 가동, SW1 가압, SW2 접속 확보) 뒤로 사다리가 걷어차인 셈이다. 유의점: SB6의 비상시 부하차단 의무와 물·세제 검증은 기존 사업자에게도 적용 — 해자 강화와 규제 비용이 같이 온다.", en:"Regulation that began with the governor's Jun 10 directive was finalized within a week. It filters speculative projects out of a 410GW queue — pulling the ladder up behind whoever already operates and holds interconnection (Childress live, SW1 energized, SW2 secured). Caveat: SB6 emergency-curtailment duties and water/tax scrutiny apply to incumbents too — the moat gets deeper and the compliance bill arrives together."} },
+  { date:"2026-06-13", impact:"neu", src:"News", link:"https://fortune.com/2026/06/13/anthropic-disables-fable-mythos-export-controls-national-security-threat/",
+    head:{ko:"미 정부, Anthropic 최신 모델에 수출통제 발동 — 동맹국들 '하룻밤에 플러그 뽑힐 수 있다' 자립론 점화", en:"US slaps export controls on Anthropic's newest models — allies ignite self-reliance talk: 'you can be unplugged overnight'"},
+    take:{ko:"모델 접근이 지정학 레버가 될 수 있다는 게 실증된 사건. 컴퓨트 자체엔 직접 영향이 없지만, 파장은 IREN 쪽으로 흐른다 — 접근이 정치 리스크가 되면 각국은 자국 땅 위의 컴퓨트를 원하게 되고, 소버린 수요는 구조적으로 커진다. 호주 출신 + 캐나다 BC + 스페인 490MW라는 지리 분산이 이 시나리오의 수혜 포지션. 7월 초 통제 해제로 일단락됐지만 각인된 교훈은 되돌아가지 않는다.", en:"Proof that model access can be a geopolitical lever. No direct hit to compute itself, but the shockwave flows IREN's way — once access becomes political risk, nations want compute on their own soil, and sovereign demand grows structurally. Australian roots + BC Canada + 490MW in Spain is the beneficiary position for that scenario. The controls were lifted in early July, but the lesson doesn't un-learn itself."} },
+  { date:"2026-05-07", impact:"pos", src:"IR / 8-K", link:"",
+    head:{ko:"NVIDIA와 5년 $3.4B AI Cloud 계약 + 최대 5GW 전략 파트너십", en:"5-yr $3.4B AI Cloud contract with NVIDIA + strategic partnership for up to 5GW"},
+    take:{ko:"'왜 6개월째 새 계약이 없나'라는 질문의 답. 침묵은 지연이 아니라 협상이었다.", en:"This answers 'why no new contract for 6 months' — the silence was negotiation, not delay."} },
+  { date:"2026-05-07", impact:"neu", src:"IR", link:"",
+    head:{ko:"Q3 FY26: 매출 미스 — 방향은 맞고, 타이밍이 어긋남", en:"Q3 FY26: revenue miss — direction right, timing off"},
+    take:{ko:"BTC 랙은 디리스킹으로 먼저 내렸는데 GPU 배송이 밀리면서 매출 공백이 생겼다. 전환기의 비용. AI 램프가 이를 덮는 속도가 관건.", en:"BTC racks came down early to de-risk while GPU deliveries slipped — a revenue gap by design meeting delay. What matters is how fast the AI ramp covers it."} },
+  { date:"2026-02-20", impact:"neu", src:"@jiahanjimliu", link:"https://x.com/jiahanjimliu/status/2024699410777538903",
+    head:{ko:"커뮤니티 확인: H1 GPU 3월 입고 → 번인·테스트 → 5월부터 매출 인식 스케줄", en:"Community intel: H1 GPUs land in March → burn-in/testing → revenue starts May"},
+    take:{ko:"공시엔 안 나오는 디테일. 위성사진상 공사 속도는 좋은데 GPU 배송이 병목 — '실행 리스크'의 실체는 건설이 아니라 물류다.", en:"The detail filings never show. Satellite photos say construction is on pace; GPU logistics is the real bottleneck — execution risk lives in delivery, not buildout."} }
+];
+
+const WATCH = [
+  { date:{ko:"7월 17~19일", en:"Jul 17–19"},
+    what:{ko:"H1(Horizon 1) → Microsoft 인도 구간(경영진 비공식 확인), 공식 발표는 7/20 주간 유력. '램프 지연 vs 전력 지연'을 가를 첫 데이터 포인트", en:"H1 (Horizon 1) handover to Microsoft (informally confirmed by management); official announcement likely week of Jul 20. First data point separating ramp delay from power delay"} },
+  { date:{ko:"7월 중", en:"Mid-Jul"},
+    what:{ko:"NVIDIA GB300 Exemplar 인증 발표 예상(RAISE 전언) — 나오면 커뮤니티 인텔의 신뢰도도 함께 검증됨", en:"NVIDIA GB300 Exemplar certification expected (per RAISE intel) — its arrival also grades the community intel itself"} },
+  { date:{ko:"7월 말", en:"Late Jul"},
+    what:{ko:"Mirantis 인수 공식 완료 예상 — 소프트웨어(3계층) 전략의 첫 실체", en:"Mirantis acquisition expected to close — first concrete piece of the software (layer-3) strategy"} },
+  { date:{ko:"9월 1일", en:"Sep 1"},
+    what:{ko:"480MW AI Cloud 용량 목표 시점 — 도달 여부가 첫 판정", en:"480MW AI Cloud capacity target date — first verdict on execution"} },
+  { date:{ko:"8월 말", en:"Late Aug"},
+    what:{ko:"FY26 연간 실적(IR 안내: 회계연도 종료 후 60일 이내) — 헤드라인은 비용 프런트로딩으로 나쁠 전망. 주시할 것: 운영마진, AI 매출의 BTC 첫 추월, ARR 가이던스 상향 여부", en:"FY26 annual results (per IR: within 60 days of fiscal year-end) — headline will look ugly on front-loaded costs. Watch: operating margin, AI revenue crossing above BTC, and whether ARR guidance gets raised"} }
+];
+
+const THESIS = {
+  ko:"IREN의 본질은 채굴 회사가 아니라 <b>확보된 전력을 계약된 AI 컴퓨트 매출로 바꾸는 회사</b>다. 약 3GW의 그리드 연결 전력 위에서, 하이퍼스케일러 계약이 쌓이고 데이터센터가 일정대로 올라오는 한 논리는 살아있다.",
+  en:"IREN is not a mining company — it's a machine that <b>converts secured power into contracted AI compute revenue</b>. On a ~3GW grid-connected power moat, the thesis holds as long as hyperscaler contracts keep stacking and data centers come online on schedule."
+};
+
+const PILLARS = [
+  { sig:"g", name:{ko:"전력·부지 해자", en:"Power & land moat"},
+    note:{ko:"~3GW 그리드 연결 확보. Sweetwater 1 변전소 예정대로 가동(2026.4). 유럽(Nostrum 인수)으로 확장.", en:"~3GW grid-connected secured. Sweetwater 1 substation energized on schedule (Apr 2026). Expanding into Europe (Nostrum acquisition)."} },
+  { sig:"g", name:{ko:"수요 — 계약 축적", en:"Demand — contract stacking"},
+    note:{ko:"Microsoft ~$9.7B에 이어 NVIDIA 5년 $3.4B + 최대 5GW 파트너십(2026.5).", en:"Microsoft ~$9.7B, then NVIDIA 5-yr $3.4B + partnership for up to 5GW (May 2026)."} },
+  { sig:"y", name:{ko:"전환의 경제성", en:"Transition economics"},
+    note:{ko:"채굴 축소·GPU 배송 지연이 단기 실적을 누름. AI ARR 목표($3.4B+, 2026 말)는 실행 증명 구간.", en:"Mining wind-down and GPU delivery slips weigh on near-term results. The AI ARR target ($3.4B+ by end-2026) is in its prove-it phase."} },
+  { sig:"y", name:{ko:"경쟁·고객 다변화", en:"Competition & customer mix"},
+    note:{ko:"Meta 외부 컴퓨트 판매 보도(2026.7)로 경쟁 우려. Microsoft 외 고객층은 아직 얇다는 지적.", en:"Meta external-compute reports (Jul 2026) raised competition fears. Customer base beyond Microsoft still thin."} }
+];
+
+const PROMISES = [
+  { verdict:"kept",
+    what:{ko:"Sweetwater 1 변전소 2026년 4월 가동", en:"Sweetwater 1 substation energized by April 2026"},
+    detail:{ko:"2025.11 제시 → 2026.5 업데이트에서 '예정대로 가동' 확인.", en:"Promised Nov 2025 → confirmed 'energized on schedule' in the May 2026 update."} },
+  { verdict:"pending",
+    what:{ko:"2026년 말까지 AI Cloud ARR $3.7B+ · 150k GPU (3월 상향)", en:"$3.7B+ AI Cloud ARR · 150k GPUs by end of 2026 (raised in March)"},
+    detail:{ko:"2025.11 $3.4B/140k로 제시 → 2026.3 B300 5만+ 대 추가 구매하며 상향. GPU 배송 지연으로 램프가 밀린 상태 — 다음 실적에서 진행률 확인.", en:"Set at $3.4B/140k in Nov 2025 → raised in Mar 2026 with a 50k+ B300 purchase. GPU delivery slips pushed the ramp back — progress check at next earnings."} },
+  { verdict:"pending",
+    what:{ko:"2026년 말까지 AI Cloud 용량 480MW", en:"480MW AI Cloud capacity by end of 2026"},
+    detail:{ko:"Microsoft 계약 이행을 위한 목표. Horizon 1–4 건설 진행이 관건.", en:"Needed to serve the Microsoft contract. Hinges on Horizon 1–4 construction pace."} },
+  { verdict:"pending",
+    what:{ko:"Childress 단계별 배치 2026년 내 완료 (Microsoft)", en:"Phased Childress deployments through 2026 (Microsoft)"},
+    detail:{ko:"GB300 배치 진행 중. 지연 여부가 실행 리스크의 가장 깨끗한 지표.", en:"GB300 deployments underway. Any slippage is the cleanest read on execution risk."} }
+];
+
+const SITES = [
+  { id:"sweetwater", status:"build", lat:32.470, lng:-100.405,
+    nm:"Sweetwater", loc:{ko:"텍사스, 미국", en:"Texas, USA"}, mw:2000, acres:2200,
+    take:{ko:"파워 해자의 기함. SW1 변전소(1,400MW) 가동, SW2(600MW)는 2026.7 착공(위성 확인) — 2027년 말 가동 목표 대비 정상 궤도.", en:"Flagship of the power moat. SW1 substation (1,400MW) energized; SW2 (600MW) broke ground Jul 2026 (satellite-confirmed) — on track for late-2027 energization."} },
+  { id:"childress", status:"live", lat:34.427, lng:-100.204,
+    nm:"Childress", loc:{ko:"텍사스, 미국", en:"Texas, USA"}, mw:750, acres:576,
+    take:{ko:"Horizon 1–4 액체냉각 GPU DC(Microsoft). H1 인도 임박, H2엔 GPU 반입, H3 드라이쿨러 마무리, H5·6 부지 정리 중 — 실행 리스크의 가장 깨끗한 지표.", en:"Horizon 1–4 liquid-cooled GPU DCs (Microsoft). H1 handover imminent, GPUs inside H2, H3 dry coolers finishing, H5–6 site prep underway — the cleanest read on execution risk."} },
+  { id:"oklahoma", status:"plan", lat:35.500, lng:-98.000,
+    nm:"Oklahoma", loc:{ko:"오클라호마, 미국", en:"Oklahoma, USA"}, mw:1600, acres:2000,
+    take:{ko:"최신 대형 부지·전력 추가분(개발 초기). 파이프라인이 아직 자라고 있다는 신호. 위치는 근사값.", en:"Newest large-scale land + power addition (early development). Signals the pipeline is still growing. Pin is approximate."} },
+  { id:"prince-george", status:"conv", lat:53.920, lng:-122.750,
+    nm:"Prince George", loc:{ko:"BC, 캐나다", en:"British Columbia, Canada"}, mw:50, acres:12,
+    take:{ko:"채굴 → AI 전환의 원점. IaaS 역량(InfiniBand 백본 등)이 여기서 축적됐고, 현재 완전 계약 상태(2026.7 RAISE C-suite 발언).", en:"Origin of the mining → AI conversion; where IaaS capability (InfiniBand backbone, etc.) was built. Now fully contracted (per C-suite at RAISE, Jul 2026)."} },
+  { id:"mackenzie", status:"conv", lat:55.341, lng:-123.092,
+    nm:"Mackenzie", loc:{ko:"BC, 캐나다", en:"British Columbia, Canada"}, mw:80, acres:11,
+    take:{ko:"BC 수력 기반 사이트. GPU 도착 확인(2026.7), 과금 시작까지 ~2개월 추정 — Prince George에서 배운 걸 '복붙'하는 단계.", en:"BC hydro-powered site. GPUs confirmed on site (Jul 2026), est. ~2 months to billing — the 'rubber stamp' phase applying Prince George lessons."} },
+  { id:"canal-flats", status:"conv", lat:50.150, lng:-115.850,
+    nm:"Canal Flats", loc:{ko:"BC, 캐나다", en:"British Columbia, Canada"}, mw:30, acres:10,
+    take:{ko:"초기 채굴 사이트. 소규모지만 전환 노하우의 출발점.", en:"Early mining site. Small, but part of where the conversion know-how began."} },
+  { id:"nostrum", status:"plan", lat:null, lng:null,
+    nm:"Nostrum (Spain)", loc:{ko:"스페인 · 유럽", en:"Spain · Europe"}, mw:490, acres:null,
+    take:{ko:"2026.7 인수 완료. 확보된 그리드 연결 전력 490MW + 개발 파이프라인 + 50인 이상 전문팀 — 북미 밖 첫 확장이 '전력 먼저' 원칙 그대로다.", en:"Deal closed Jul 2026. 490MW of secured grid-connected power + development pipeline + a 50+ person specialist team — the first expansion beyond North America, following the same power-first playbook."} }
+];
+
+const DEALS = [
+  { who:"Microsoft",
+    desc:{ko:"AI Cloud 계약 · Childress 단계별 배치 · 5년 평균 · 선급 20% · ARR 기여 ~$1.9B", en:"AI Cloud contract · phased Childress deployments · 5-yr avg term · 20% prepayment · ~$1.9B ARR contribution"},
+    amt:"~$9.7B" },
+  { who:"NVIDIA",
+    desc:{ko:"5년 AI Cloud 계약 + 최대 5GW 전략 파트너십 (2026.5)", en:"5-yr AI Cloud contract + strategic partnership for up to 5GW (May 2026)"},
+    amt:"$3.4B" },
+  { who:{ko:"Together AI · Fluidstack · Fireworks AI", en:"Together AI · Fluidstack · Fireworks AI"},
+    desc:{ko:"멀티이어 AI Cloud 계약들 — Microsoft 외 고객층의 시작", en:"Multi-year AI Cloud contracts — the start of a customer base beyond Microsoft"},
+    amt:{ko:"멀티이어", en:"Multi-year"} }
+];
+
+const STATUS_COLOR = { live:"#1E7F52", build:"#B06A0F", conv:"#E23A1E", plan:"#6E685B" };
+const IMPACT_COLOR = { pos:"#3FA779", neg:"#E7583E", neu:"#8A8474" };
+
+const T = {
+  title:{ko:"IREN, 지금 무슨 일이", en:"IREN, right now"},
+  eyebrow:{ko:"인프라 인텔리전스 · 전력 · 부지 · 컴퓨트", en:"Infrastructure Intelligence · Power · Land · Compute"},
+  tagline:{
+    ko:'공시·뉴스·커뮤니티에 흩어진 IREN 소식을 걸러서 한 곳에. <b>공시로는 알 수 없는 것들</b>까지 — 판단 한 줄과 함께.',
+    en:'IREN signals scattered across filings, news, and the community — filtered into one place, <b>including what filings never show</b>, each with a take.'},
+  updated:{ko:"업데이트", en:"Updated"},
+  statusLabel:{ko:"논리 상태", en:"Thesis status"},
+  verdictLabels:{intact:{ko:"유효", en:"Intact"}, watch:{ko:"관찰 요망", en:"On watch"}, atrisk:{ko:"흔들림", en:"At risk"}},
+  verdictSub:{intact:{ko:"4개 기둥 모두 견조", en:"All pillars holding"}, watch:{ko:"기둥 일부 노란불", en:"Some pillars amber"}, atrisk:{ko:"핵심 기둥 손상", en:"A core pillar broke"}},
+  tabNow:{ko:"지금", en:"Now"},
+  tabThesis:{ko:"논리", en:"Thesis"},
+  tabSites:{ko:"사이트", en:"Sites"},
+  tabPrice:{ko:"가격", en:"Price"},
+  secPrice:{ko:"가격 스냅샷 (수동 기록)", en:"Price snapshot (manual log)"},
+  rangeLbl:{ko:"52주 범위", en:"52-week range"},
+  sparkNote:{ko:"수동 기록 — 시그널을 추가할 때마다 한 줄씩 쌓입니다. 실시간 아님.", en:"Manual log — grows one entry at a time alongside signals. Not real-time."},
+  secVal:{ko:"밸류에이션 계기판", en:"Valuation gauge"},
+  valIntro:{ko:"'싸다/비싸다'를 단정하는 게 아니라, EV ÷ 계약 ARR 배수가 내가 정한 밴드 위 어디에 있는지 보여주는 프레임입니다. 가정은 아래에 전부 공개.", en:"Not a verdict on cheap vs. expensive — a frame showing where EV ÷ contracted ARR sits inside bands I've set. Every assumption is listed below."},
+  valNote:{ko:"배수는 계약 이행 완료를 가정한 값. 밴드 경계는 주관적 판단이며 투자 권유가 아닙니다.", en:"Multiple assumes full contract delivery. Band boundaries are subjective judgment, not investment advice."},
+  zoneLabels:{cheap:{ko:"싼 구간",en:"Cheap zone"}, fair:{ko:"중간 밴드",en:"Mid band"}, rich:{ko:"비싼 구간",en:"Rich zone"}},
+  assumpLabels:{
+    price:{ko:"주가 (최근 기록)", en:"Price (latest log)"},
+    shares:{ko:"유통주식수", en:"Shares outstanding"},
+    mcap:{ko:"시가총액", en:"Market cap"},
+    debt:{ko:"순부채 (가정)", en:"Net debt (assumed)"},
+    ev:{ko:"EV", en:"EV"},
+    arr:{ko:"계약 AI ARR", en:"Contracted AI ARR"}},
+  tabDeals:{ko:"계약", en:"Contracts"},
+  secFeed:{ko:"시그널 피드", en:"Signal feed"},
+  secWatch:{ko:"다음 관전 포인트", en:"What to watch next"},
+  secThesis:{ko:"이 페이지가 추적하는 논리", en:"The thesis this page tracks"},
+  secPromises:{ko:"약속 대 현실", en:"Promises vs. reality"},
+  secSites:{ko:"사이트 현황", en:"Site status"},
+  secDeals:{ko:"핵심 계약", en:"Key contracts"},
+  statLoc:{ko:"사이트", en:"Locations"},
+  statLocSub:{ko:"북미", en:"North America"},
+  statCapSub:{ko:"총 확보 용량", en:"Total capacity"},
+  sitesIntro:{ko:"IREN이 실제로 짓고 있는 곳. 핀을 누르면 사이트별 현황과 판단이 뜹니다.", en:"Where IREN is actually building. Tap a pin for each site's status and take."},
+  mapLoading:{ko:"지도를 불러오는 중…", en:"Loading map…"},
+  mapFail:{ko:"지도를 불러오지 못했어요. 아래 목록에서 사이트별 현황을 확인하세요.", en:"Map couldn't load. See site status in the list below."},
+  takeLabel:{ko:"판단", en:"Take"},
+  impactLabels:{pos:{ko:"논리 +",en:"Thesis +"}, neg:{ko:"논리 −",en:"Thesis −"}, neu:{ko:"중립",en:"Neutral"}},
+  verdictTLabels:{kept:{ko:"지킴",en:"Kept"}, pending:{ko:"진행 중",en:"Pending"}, missed:{ko:"미이행",en:"Missed"}},
+  tags:{conv:{ko:"전환 중",en:"Converting"}, build:{ko:"건설 중",en:"Building"}, plan:{ko:"개발 중",en:"In development"}, live:{ko:"가동",en:"Operating"}},
+  subEye:{ko:"뉴스레터", en:"The newsletter"},
+  subTitle:{ko:"큰 소식이 터지면, 분석은 메일로", en:"Big news breaks → analysis in your inbox"},
+  subSub:{ko:"The Infrastructure Thesis — AI 뒤의 인프라(전력·부지·컴퓨트)를 추적하는 뉴스레터.", en:"The Infrastructure Thesis — a newsletter tracking the infrastructure behind AI: power, land, compute."},
+  subBtn:{ko:"무료로 구독", en:"Subscribe free"},
+  footer:{
+    ko:"<b>출처</b>: IREN IR·보도자료, SEC 공시, NVIDIA 뉴스룸, X 커뮤니티(출처 표기), 공개 애널리스트 리포트.<br>수치는 발표 시점 기준이며 일부는 목표·계약 기준. <b>투자 권유가 아니며</b>, 판단 전 원자료를 직접 확인하세요. © The Infrastructure Thesis",
+    en:"<b>Sources</b>: IREN IR & press releases, SEC filings, NVIDIA newsroom, X community (attributed), public analyst reports.<br>Figures are as of each disclosure; some are targets or contract values. <b>Not investment advice</b> — verify against primary sources. © The Infrastructure Thesis"}
+};
+
+let lang = (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+function pick(v){ return typeof v === "string" ? v : v[lang]; }
+function fmtDate(d){
+  const p = d.split("-");
+  if(p.length !== 3) return d;
+  if(lang === "ko") return `${p[0]}. ${p[1]}. ${p[2]}`;
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${m[+p[1]-1]} ${+p[2]}, ${p[0]}`;
+}
+function num(n){ return n == null ? null : n.toLocaleString("en-US"); }
+function thesisVerdict(){
+  const s = PILLARS.map(p=>p.sig);
+  return s.includes("r") ? "atrisk" : s.includes("y") ? "watch" : "intact";
+}
+
+/* tabs */
+let map = null, markers = {};
+function setTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>{ p.hidden = (p.dataset.panel!==id); });
+  if(id==="sites"){ initMap(); if(map) setTimeout(()=>map.invalidateSize(), 60); }
+  if(location.hash.slice(1)!==id) history.replaceState(null,"","#"+id);
+  window.scrollTo({top:0});
+}
+
+/* map */
+function popupHtml(s){
+  const cap=[]; if(s.mw) cap.push(num(s.mw)+" MW"); if(s.acres) cap.push(num(s.acres)+" acres");
+  return `<div style="min-width:180px;max-width:230px">
+    <div style="font-weight:800;font-size:14px;color:#16130F">${s.nm}</div>
+    <div style="font-family:monospace;font-size:11px;color:#6E685B;margin:3px 0 7px">${pick(s.loc)}${cap.length? " · "+cap.join(" · "):""}</div>
+    <div style="font-size:12.5px;line-height:1.55;color:#3D372E">${pick(s.take)}</div></div>`;
+}
+function initMap(){
+  if(map) return;
+  const el = document.getElementById("map");
+  if(!window.L){ el.innerHTML = `<div class="map-fallback">${pick(T.mapFail)}</div>`; return; }
+  el.innerHTML = "";
+  map = L.map(el, { scrollWheelZoom:false, zoomControl:true, attributionControl:true }).setView([46,-108], 3);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    subdomains:"abcd", maxZoom:11, attribution:'&copy; OpenStreetMap &copy; CARTO'
+  }).addTo(map);
+  SITES.filter(s=>s.lat!=null && s.lng!=null).forEach(s=>{
+    const m = L.circleMarker([s.lat,s.lng], { radius:9, weight:2.5, color:"#F0ECE1", fillColor:STATUS_COLOR[s.status], fillOpacity:1 }).addTo(map);
+    m.bindPopup(popupHtml(s));
+    m.on("click", ()=>flashCard(s.id));
+    markers[s.id] = m;
+  });
+}
+function focusSite(id){
+  const s = SITES.find(x=>x.id===id);
+  if(map && markers[id] && s){ map.setView([s.lat,s.lng], 5, {animate:true}); markers[id].openPopup(); }
+  flashCard(id);
+}
+function flashCard(id){
+  const card = document.querySelector(`.site[data-id="${id}"]`);
+  if(!card) return;
+  card.classList.add("flash");
+  card.scrollIntoView({behavior:"smooth", block:"nearest"});
+  setTimeout(()=>card.classList.remove("flash"), 1400);
+}
+
+/* render */
+function render(){
+  document.documentElement.lang = lang;
+  document.getElementById("btn-ko").classList.toggle("on", lang==="ko");
+  document.getElementById("btn-en").classList.toggle("on", lang==="en");
+
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const v = T[el.dataset.t];
+    if(v) el.innerHTML = pick(v);
+  });
+  document.querySelector(".thesis .t-body").innerHTML = pick(THESIS);
+
+  const sorted = SIGNALS.slice().sort((a,b)=> b.date.localeCompare(a.date));
+  const newest = sorted[0];
+  document.getElementById("updated").innerHTML = `${pick(T.updated)} · <b>${fmtDate(newest.date)}</b>`;
+
+  // thesis status (masthead)
+  const v = thesisVerdict();
+  const vEl = document.getElementById("verdict");
+  vEl.className = "verdict " + v;
+  vEl.textContent = pick(T.verdictLabels[v]);
+  document.getElementById("verdictSub").textContent = pick(T.verdictSub[v]);
+  document.getElementById("statusList").innerHTML = PILLARS.map(p=>`
+    <div class="st-row"><span class="dot ${p.sig}"></span><span class="nm">${pick(p.name)}</span></div>`).join("");
+
+  // ticker (latest signals, duplicated for seamless loop)
+  const tk = sorted.slice(0,6).map(s=>`
+    <span class="t-item"><i style="background:${IMPACT_COLOR[s.impact]}"></i>${pick(s.head)}</span>`).join("");
+  document.getElementById("ticker").innerHTML = tk + tk;
+
+  // counts
+  document.getElementById("cnt-now").textContent = SIGNALS.length;
+  document.getElementById("cnt-sites").textContent = SITES.length;
+  document.getElementById("cnt-deals").textContent = DEALS.length;
+
+  document.getElementById("feed").innerHTML = sorted.map((s,i)=>`
+    <div class="item${i===0?' latest':''}">
+      <div class="meta-row">
+        <span class="date">${fmtDate(s.date)}</span>
+        <span class="badge impact ${s.impact}"><i></i>${pick(T.impactLabels[s.impact])}</span>
+        ${s.src ? `<span class="badge src">${s.src}</span>` : ""}
+      </div>
+      <div class="head">${s.link ? `<a href="${s.link}" target="_blank" rel="noopener">${pick(s.head)}</a>` : pick(s.head)}</div>
+      ${s.take ? `<div class="take"><b>${pick(T.takeLabel)}</b> ${pick(s.take)}</div>` : ""}
+    </div>`).join("");
+
+  document.getElementById("watch").innerHTML = WATCH.map(w=>`
+    <div class="w-item"><span class="w-date">${pick(w.date)}</span><span>${pick(w.what)}</span></div>`).join("");
+
+  document.getElementById("pillars").innerHTML = PILLARS.map(p=>`
+    <div class="pillar">
+      <div class="p-head"><span class="dot ${p.sig}"></span><span class="p-name">${pick(p.name)}</span></div>
+      <div class="p-note">${pick(p.note)}</div>
+    </div>`).join("");
+
+  document.getElementById("promises").innerHTML = PROMISES.map(p=>`
+    <div class="promise">
+      <span class="verdict-t ${p.verdict}">${pick(T.verdictTLabels[p.verdict])}</span>
+      <div class="p-body">
+        <div class="p-what">${pick(p.what)}</div>
+        <div class="p-detail">${pick(p.detail)}</div>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("legend").innerHTML = ["live","build","conv","plan"].map(k=>
+    `<span><i style="background:${STATUS_COLOR[k]}"></i>${pick(T.tags[k])}</span>`).join("");
+
+  document.getElementById("sites").innerHTML = SITES.map(s=>{
+    const cap=[]; if(s.mw) cap.push(num(s.mw)+" MW"); if(s.acres) cap.push(num(s.acres)+" acres");
+    const loc = pick(s.loc) + (cap.length? " · "+cap.join(" · ") : "");
+    return `<div class="site" data-id="${s.id}" onclick="focusSite('${s.id}')">
+      <div class="s-top">
+        <div class="s-nm"><span class="pin" style="background:${STATUS_COLOR[s.status]}"></span>${s.nm}</div>
+        <span class="tag ${s.status}">${pick(T.tags[s.status])}</span>
+      </div>
+      <div class="s-loc">${loc}</div>
+      <div class="take"><b>${pick(T.takeLabel)}</b> ${pick(s.take)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("deals").innerHTML = DEALS.map(d=>`
+    <div class="deal">
+      <div><div class="who">${pick(d.who)}</div><div class="desc">${pick(d.desc)}</div></div>
+      <div class="amt">${pick(d.amt)}</div>
+    </div>`).join("");
+
+  // ---- price snapshot ----
+  const px = PRICES.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const last = px[px.length-1], prev = px.length>1 ? px[px.length-2] : null;
+  document.getElementById("pxChip").innerHTML = `$${last.close.toFixed(2)} <span class="d">· ${fmtDate(last.date)}</span>`;
+  document.getElementById("pxBig").textContent = "$"+last.close.toFixed(2);
+  const chgEl = document.getElementById("pxChg");
+  if(prev){
+    const d = last.close - prev.close, pc = (d/prev.close*100);
+    chgEl.textContent = `${d>=0?"+":""}${d.toFixed(2)} (${pc>=0?"+":""}${pc.toFixed(1)}%)`;
+    chgEl.className = "px-chg " + (d>0.001?"up":d<-0.001?"dn":"flat");
+  } else { chgEl.textContent=""; chgEl.className="px-chg flat"; }
+  document.getElementById("pxAsof").textContent = (lang==="ko"?"기준일 ":"As of ") + fmtDate(last.date);
+  // 52w range bar
+  const span = RANGE52W.high - RANGE52W.low;
+  const pos = Math.min(100, Math.max(0, (last.close - RANGE52W.low)/span*100));
+  document.getElementById("rbDot").style.left = pos+"%";
+  document.getElementById("rbLow").textContent = "$"+RANGE52W.low.toFixed(2);
+  document.getElementById("rbHigh").textContent = "$"+RANGE52W.high.toFixed(2);
+  // sparkline
+  const svg = document.getElementById("spark");
+  if(px.length >= 2){
+    const lo = Math.min(...px.map(p=>p.close)), hi = Math.max(...px.map(p=>p.close));
+    const pad = (hi-lo)||1;
+    const pts = px.map((p,i)=>{
+      const x = px.length===1 ? 50 : i/(px.length-1)*100;
+      const y = 36 - ((p.close-lo)/pad)*32;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+    svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#E23A1E" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  } else {
+    svg.innerHTML = `<text x="50" y="22" text-anchor="middle" font-size="5" fill="#6E685B" font-family="monospace">${lang==="ko"?"기록이 2개 이상 쌓이면 선이 그려집니다":"Line appears once 2+ entries are logged"}</text>`;
+  }
+  // ---- valuation gauge ----
+  const mcapB = last.close * VAL.sharesM / 1000;
+  const evB = mcapB + VAL.netDebtB;
+  const mult = evB / VAL.contractedARR_B;
+  const zone = mult < VAL.cheapBelow ? "cheap" : mult > VAL.richAbove ? "rich" : "fair";
+  document.getElementById("gNum").textContent = mult.toFixed(1)+"×";
+  const gz = document.getElementById("gZone");
+  gz.className = "g-zone "+zone;
+  gz.textContent = pick(T.zoneLabels[zone]);
+  const w1 = VAL.cheapBelow/VAL.scaleMax*100, w2 = (VAL.richAbove-VAL.cheapBelow)/VAL.scaleMax*100;
+  document.getElementById("gBand").innerHTML =
+    `<div class="zone z1" style="width:${w1}%"></div><div class="zone z2" style="width:${w2}%"></div>`+
+    `<div class="zone z3" style="flex:1"></div><div class="g-needle" style="left:${Math.min(99,mult/VAL.scaleMax*100)}%"></div>`;
+  document.getElementById("gLbl").innerHTML =
+    `<span>0×</span><span>${VAL.cheapBelow}×</span><span>${VAL.richAbove}×</span><span>${VAL.scaleMax}×+</span>`;
+  document.getElementById("valTake").textContent = pick(VAL.take);
+  const A = T.assumpLabels;
+  document.getElementById("assump").innerHTML = [
+    [A.price, `$${last.close.toFixed(2)}`],
+    [A.shares, `${VAL.sharesM}M`],
+    [A.mcap, `$${mcapB.toFixed(1)}B`],
+    [A.debt, `$${VAL.netDebtB.toFixed(1)}B`],
+    [A.ev, `$${evB.toFixed(1)}B`],
+    [A.arr, `$${VAL.contractedARR_B.toFixed(1)}B`]
+  ].map(([k,v])=>`<div class="a-row"><span class="a-k">${pick(k)}</span><span class="a-v">${v}</span></div>`).join("");
+
+  if(map){ Object.keys(markers).forEach(id=>{
+    const s = SITES.find(x=>x.id===id); if(s) markers[id].setPopupContent(popupHtml(s));
+  }); }
+}
+
+function setLang(l){ lang = l; render(); }
+
+render();
+const startTab = ["now","thesis","sites","price","deals"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "now";
+setTab(startTab);
+</script>
+</body>
+</html>
