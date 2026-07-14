@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IREN — 뭘 짓고 있나</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --bg:#0A0E17;--card:#141A28;--card2:#0F1420;--line:#252D40;
+    --ink:#EAEEF7;--muted:#8A93AB;--btc:#F7931A;--ai:#4F8CFF;
+    --green:#35D0A5;--amber:#F5B841;--shadow:0 10px 34px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Pretendard Variable",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .mono{font-variant-numeric:tabular-nums}
+  .wrap{max-width:820px;margin:0 auto;padding:26px 18px 60px}
+
+  header .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ai);font-weight:700;margin-bottom:8px}
+  header h1{font-size:clamp(26px,5vw,36px);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+  header h1 .tk{color:var(--muted);font-weight:600;font-size:.62em;margin-left:8px}
+  header p.line{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  header p.line b{color:var(--ink)}
+  .asof{margin-top:10px;font-size:11px;color:var(--muted)}
+
+  .transition{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:20px 0}
+  .transition .side{flex:1;min-width:0}
+  .transition .lbl{font-size:12px;font-weight:700;margin-bottom:6px}
+  .transition .lbl.btc{color:var(--btc)}
+  .transition .lbl.ai{color:var(--ai)}
+  .transition .sub{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .transition .arrow{color:var(--muted);font-size:20px}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 14px}
+  .stat .v{font-size:clamp(19px,4.5vw,26px);font-weight:800}
+  .stat .v small{font-size:.5em;color:var(--muted);font-weight:600;margin-left:2px}
+  .stat .k{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+  h2.sec{font-size:13px;letter-spacing:.04em;color:var(--muted);font-weight:700;margin:26px 0 12px;text-transform:uppercase}
+  h2.sec .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:middle;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* update composer */
+  .composer{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .composer .row{display:flex;gap:9px;margin-bottom:9px}
+  .composer input,.composer textarea{
+    width:100%;background:#0B1120;border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    font-family:inherit;font-size:14px;padding:11px 13px;resize:none}
+  .composer input:focus,.composer textarea:focus{outline:none;border-color:var(--ai)}
+  .composer input::placeholder,.composer textarea::placeholder{color:#5b6379}
+  .composer .date{flex:0 0 148px}
+  .composer .take{border-left:3px solid var(--ai)}
+  .composer .foot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+  .composer .hint{font-size:11.5px;color:var(--muted)}
+  .composer button{background:var(--ai);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .composer button:active{transform:translateY(1px)}
+
+  .feed{display:flex;flex-direction:column;gap:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+  .item .date{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:5px}
+  .item .head{font-weight:700;font-size:15px;line-height:1.45;padding-right:22px}
+  .item .take{margin-top:8px;padding:9px 12px;background:rgba(79,140,255,.08);border-left:3px solid var(--ai);border-radius:0 8px 8px 0;font-size:13px;color:#C9D6F2;line-height:1.6}
+  .item .take b{color:var(--ai);font-weight:700}
+  .item .del{position:absolute;top:12px;right:12px;background:none;border:none;color:#4a5268;font-size:16px;cursor:pointer;line-height:1;padding:2px 4px}
+  .item .del:hover{color:#E06B5B}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px;border:1px dashed var(--line);border-radius:14px}
+
+  .capwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .capbar{height:26px;border-radius:8px;overflow:hidden;display:flex;background:var(--card2)}
+  .capbar>span{display:block;height:100%}
+  .capbar .op{background:var(--green)}
+  .capbar .pipe{background:repeating-linear-gradient(45deg,#2B3448,#2B3448 7px,#333e56 7px,#333e56 14px)}
+  .caplegend{display:flex;gap:18px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .caplegend span{display:inline-flex;align-items:center;gap:6px}
+  .caplegend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .sites{display:flex;flex-direction:column;gap:9px}
+  .site{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+  .site .geo{font-size:11px;color:var(--muted);font-weight:600;flex:0 0 42px}
+  .site .body{flex:1;min-width:0}
+  .site .nm{font-weight:700;font-size:15px}
+  .site .meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .tag.build{background:rgba(245,184,65,.14);color:var(--amber)}
+  .tag.plan{background:rgba(138,147,171,.14);color:var(--muted)}
+  .tag.conv{background:rgba(79,140,255,.14);color:var(--ai)}
+
+  .deals{display:flex;flex-direction:column;gap:9px}
+  .deal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .deal .who{font-weight:700;font-size:15px}
+  .deal .desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .deal .amt{font-weight:800;font-size:16px;color:var(--green);white-space:nowrap}
+
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.7;color:#666f86}
+  footer b{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Buildout Tracker · 뭘 짓고 있나</div>
+    <h1>IREN<span class="tk">NASDAQ: IREN</span></h1>
+    <p class="line">비트코인 채굴에서 <b>AI 데이터센터로 전환 중</b>인 회사. 주가 말고, "뭘 짓고 어디까지 왔나"를 한 장으로.</p>
+    <div class="asof">기준: 2026년 상반기 공개 자료 · 수치는 시점마다 다를 수 있어요</div>
+  </header>
+
+  <div class="transition">
+    <div class="side">
+      <div class="lbl btc">◀ 비트코인 채굴</div>
+      <div class="sub">기존 캐시카우. 캐나다 사이트를 AI로 전환하며 비중 축소 중</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="side">
+      <div class="lbl ai">AI 클라우드 / 데이터센터 ▶</div>
+      <div class="sub">빠르게 성장. 최근 분기 AI가 전체 매출의 <b style="color:var(--ink)">약 23%</b>까지</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v mono">~2,910<small>MW</small></div><div class="k">확보한 전력<br>(그리드 연결)</div></div>
+    <div class="stat"><div class="v mono">810<small>MW</small></div><div class="k">현재 가동 중<br>데이터센터</div></div>
+    <div class="stat"><div class="v mono">~1.1</div><div class="k">PUE (효율)<br>업계 최상위권</div></div>
+  </div>
+
+  <!-- INTERACTIVE: 최근 소식 -->
+  <h2 class="sec"><span class="live-dot"></span>최근 소식 — 직접 추가</h2>
+
+  <div class="composer">
+    <div class="row">
+      <input type="date" id="in-date" class="date">
+      <input type="text" id="in-head" placeholder="소식 한 줄 (예: 새 AI 클라우드 계약 체결)">
+    </div>
+    <textarea id="in-take" rows="2" class="take" placeholder="내 판단 한 줄 — 이게 무슨 뜻인지 (이 부분이 June의 가치예요)"></textarea>
+    <div class="foot">
+      <span class="hint">트윗 보고 → 여기 몇 글자 → 아래 바로 반영 · 자동 저장</span>
+      <button id="addBtn">추가</button>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <h2 class="sec">전력 용량 — 지금 vs 앞으로</h2>
+  <div class="capwrap">
+    <div class="capbar"><span class="op" style="width:28%"></span><span class="pipe" style="width:72%"></span></div>
+    <div class="caplegend">
+      <span><i style="background:var(--green)"></i>가동 중 810MW</span>
+      <span><i style="background:#333e56"></i>확보·건설 예정 ~2,100MW+</span>
+    </div>
+  </div>
+
+  <h2 class="sec">주요 사이트</h2>
+  <div class="sites">
+    <div class="site"><div class="geo">🇨🇦 BC</div><div class="body"><div class="nm">Prince George</div><div class="meta">50MW · 채굴 → AI 전환, GPU 설치 진행</div></div><div class="tag conv">전환 중</div></div>
+    <div class="site"><div class="geo">🇨🇦 BC</div><div class="body"><div class="nm">Canal Flats · Mackenzie</div><div class="meta">BC 캠퍼스 · AI 워크로드로 업그레이드 중</div></div><div class="tag conv">전환 중</div></div>
+    <div class="site"><div class="geo">🇺🇸 TX</div><div class="body"><div class="nm">Childress — Horizon 1~4</div><div class="meta">GPU 데이터센터 건설 중 · IT load 약 200MW · MS 계약 대상</div></div><div class="tag build">건설 중</div></div>
+    <div class="site"><div class="geo">🇺🇸 TX</div><div class="body"><div class="nm">Sweetwater</div><div class="meta">초대형 · 약 2,000MW · 2027년 말 가동 목표</div></div><div class="tag plan">예정 2027</div></div>
+  </div>
+
+  <h2 class="sec">핵심 계약</h2>
+  <div class="deals">
+    <div class="deal"><div><div class="who">Microsoft</div><div class="desc">Horizon(Childress) GPU 용량 · NVIDIA GB300 · 2031년까지</div></div><div class="amt">~$9.7B</div></div>
+    <div class="deal"><div><div class="who">AI 클라우드 고객 (5년)</div><div class="desc">멀티이어 GPU 클라우드 공급 계약</div></div><div class="amt">~$3.4B</div></div>
+    <div class="deal"><div><div class="who">NVIDIA</div><div class="desc">전략적 파트너십 · GPU 공급 파이프라인</div></div><div class="amt">파트너</div></div>
+  </div>
+
+  <footer>
+    <b>출처</b>: IREN 공식 IR·보도자료, SEC 공시(8-K), Data Center Map, 공개 애널리스트 리포트 종합 (2026 상반기).<br>
+    수치는 발표 시점마다 달라지고 일부는 추정·계약 기준이에요. <b>투자 권유가 아니며</b>, 실제 판단 전 원자료를 직접 확인하세요. 첫 버전 시연.
+  </footer>
+</div>
+
+<script>
+const KEY = "iren-updates";
+const hasStore = typeof window!=="undefined" && window.storage && typeof window.storage.get==="function";
+const SEED = [
+  {id:2, date:"2026-05-28", head:"AI 클라우드 매출, 최근 분기 전체의 약 23%까지 성장", take:"전환이 숫자로 증명되는 중. 채굴 의존도가 빠르게 줄고 있다는 신호."},
+  {id:1, date:"2026-03-13", head:"Sweetwater 사이트 ~2GW, 2027년 말 가동 목표 (전력 이미 확보)", take:"지금 810MW의 2배 넘는 규모. 전력까지 잡혀 있어 진짜 되면 판을 바꾼다. 다만 2027이라 아직 멀다."}
+];
+
+let updates = [];
+
+async function load(){
+  if(hasStore){
+    try{ const r = await window.storage.get(KEY,false); if(r && r.value){ updates = JSON.parse(r.value); return; } }catch(e){}
+  }
+  updates = SEED.slice();
+  await save();
+}
+async function save(){
+  if(hasStore){ try{ await window.storage.set(KEY, JSON.stringify(updates), false); }catch(e){} }
+}
+
+function esc(s){return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function fmt(d){ if(!d) return ""; const p=d.split("-"); return p.length===3?`${p[0]}. ${p[1]}. ${p[2]}`:d; }
+
+function render(){
+  const feed = document.getElementById('feed');
+  if(!updates.length){
+    feed.innerHTML = `<div class="empty">아직 소식이 없어요. 위에 첫 소식을 추가해보세요.</div>`;
+    return;
+  }
+  const sorted = updates.slice().sort((a,b)=> (b.date||"").localeCompare(a.date||"") || b.id-a.id);
+  feed.innerHTML = sorted.map(u=>`
+    <div class="item">
+      <button class="del" data-id="${u.id}" title="삭제">×</button>
+      <div class="date">${fmt(u.date)}</div>
+      <div class="head">${esc(u.head)}</div>
+      ${u.take?`<div class="take"><b>내 판단 · </b>${esc(u.take)}</div>`:""}
+    </div>`).join("");
+  feed.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>del(+b.dataset.id)));
+}
+
+async function add(){
+  const head = document.getElementById('in-head').value.trim();
+  const take = document.getElementById('in-take').value.trim();
+  let date = document.getElementById('in-date').value;
+  if(!head){ document.getElementById('in-head').focus(); return; }
+  if(!date){ date = new Date().toISOString().slice(0,10); }
+  const id = Date.now();
+  updates.push({id,date,head,take});
+  await save();
+  document.getElementById('in-head').value="";
+  document.getElementById('in-take').value="";
+  render();
+}
+async function del(id){
+  updates = updates.filter(u=>u.id!==id);
+  await save();
+  render();
+}
+
+document.getElementById('addBtn').addEventListener('click',add);
+document.getElementById('in-take').addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key==="Enter") add(); });
+
+(async function(){
+  document.getElementById('in-date').value = new Date().toISOString().slice(0,10);
+  await load();
+  render();
+})();
+</script>
+</body>
+</html>
